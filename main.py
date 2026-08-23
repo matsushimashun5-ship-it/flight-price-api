@@ -1,17 +1,31 @@
 from fastapi import FastAPI
-import requests
-import statistics
 
 app = FastAPI()
 
 def get_skyscanner_price(origin, dest):
-    url = f"https://www.skyscanner.net/g/ref-api/v1/flights/{origin}/{dest}/flexible"
-    r = requests.get(url).json()
-    return r["cheapest_price"]
+    # ダミーの最安値（動作確認用）
+    dummy_prices = {
+        "LAX": 42800,
+        "SFO": 58200,
+        "SEA": 71900,
+        "LAS": 39900,
+        "HNL": 58200,
+        "SIN": 22300,
+        "BKK": 31400,
+        "TPE": 19800,
+        "ICN": 12900,
+        "KUL": 27500,
+        "LHR": 88900,
+        "CDG": 92300,
+        "FRA": 71900,
+        "AMS": 89200,
+        "ZRH": 95800
+    }
+    return dummy_prices.get(dest, 50000)
 
 def get_history_average(origin, dest, days):
-    history = [50000, 48000, 52000, 51000, 49500]
-    return statistics.mean(history)
+    # ダミーの180日平均（動作確認用）
+    return 80000
 
 def judge(price, avg, threshold):
     if price <= avg * threshold:
@@ -28,7 +42,7 @@ def comment(price, avg):
     return "平均付近"
 
 @app.get("/check")
-def check(airport: str, dest: str, days: int = 180, threshold: float = 0.5, flexible: bool = True):
+def check(airport: str, dest: str, days: int = 180, threshold: float = 0.5):
     airports = airport.split(",")
     dests = dest.split(",")
 
